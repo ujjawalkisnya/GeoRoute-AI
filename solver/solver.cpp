@@ -123,13 +123,8 @@ void twoOpt(
 int main() {
 
     // Read input.txt
-    ifstream fin("input.txt");
 
-    if (!fin) {
-        cerr << "ERROR: Cannot open input.txt\n";
-        cerr << "Run program from solver folder.\n";
-        return 1;
-    }
+    istream& fin = cin;
 
     int n;
 
@@ -158,8 +153,6 @@ int main() {
         }
     }
 
-    fin.close();
-
     // 7. Distance Matrix
     vector<vector<double>> dist(
         n, vector<double>(n, 0)
@@ -187,35 +180,13 @@ int main() {
     double after = tourLength(tour, dist);
 
     // 10. Final Output
+
     cout << fixed << setprecision(3);
-
-    cout << "\nGeoRoute AI - Day 1 Solver\n";
-    cout << "-----------------------------\n";
-
-    cout << "Places loaded: " << n << "\n";
-
-    cout << "NN Distance: "
-         << before << " km\n";
-
-    cout << "2-Opt Distance: "
-         << after << " km\n";
-
-    cout << "Distance Saved: "
-         << max(0.0, before - after) << " km\n";
-
-    cout << "\nOptimized Route:\n";
-
+    cout << "{\"order\":[";
     for (int i = 0; i < n; i++) {
-
-        cout << tour[i] + 1;
-
-        if (i != n - 1)
-            cout << " -> ";
+    cout << tour[i];
+    if (i != n - 1) cout << ",";
     }
-
-    cout << " -> " << tour[0] + 1;
-
-    cout << "\n";
-
+    cout << "],\"nnKm\":" << before << ",\"optKm\":" << after << "}\n";
     return 0;
 }

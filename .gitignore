@@ -2,3 +2,5 @@
 *.exe
 *.o
 *.tmp
+node_modules/
+.env
