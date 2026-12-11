@@ -1,3 +1,5 @@
+require('dotenv').config();
+const { suggestPlaces } = require('./gemini');
 const express = require('express');
 const { runSolver } = require('./solverRunner');
 
@@ -27,6 +29,29 @@ app.post('/api/optimize', async (req, res) => {
     res.json({ route, naiveKm: result.nnKm, optimizedKm: result.optKm });
   } catch (e) {
     res.status(500).json({ error: e.message });
+  }
+});
+
+app.post('/api/suggest', async (req, res) => {
+  const { destination, days } = req.body || {};
+
+  if (typeof destination !== 'string' || !destination.trim()) {
+    return res.status(400).json({ error: 'Valid destination string chahiye' });
+  }
+
+  const numDays = Number(days);
+  if (!Number.isInteger(numDays) || numDays < 1 || numDays > 15) {
+    return res.status(400).json({ error: 'days 1 se 15 ke beech integer hona chahiye' });
+  }
+
+  try {
+    const cleanDest = destination.trim();
+    const places = await suggestPlaces(cleanDest, numDays);
+    return res.json({ destination: cleanDest, days: numDays, places });
+  } catch (err) {
+    console.error(err.message);
+    const code = err.fatal ? 500 : 502;
+    return res.status(code).json({ error: err.message });
   }
 });
 
