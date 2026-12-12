@@ -1,4 +1,5 @@
-require('dotenv').config();
+require("dotenv").config();
+const { geocodePlaces } = require("./geocode");
 const { suggestPlaces } = require('./gemini');
 const express = require('express');
 const { runSolver } = require('./solverRunner');
@@ -56,4 +57,34 @@ app.post('/api/suggest', async (req, res) => {
 });
 
 const PORT = process.env.PORT || 5000;
+app.post("/api/places", async (req, res) => {
+  const { destination, days } = req.body || {};
+
+  if (typeof destination !== "string" || !destination.trim()) {
+    return res.status(400).json({ error: "Valid destination string required" });
+  }
+  if (!Number.isInteger(days) || days < 1 || days > 14) {
+    return res.status(400).json({ error: "days must be an integer between 1 and 14" });
+  }
+
+  try {
+    const dest = destination.trim();
+    const suggested = await suggestPlaces(dest, days);
+    const placesList = Array.isArray(suggested) ? suggested : suggested?.places || [];
+    const { center, valid, rejected } = await geocodePlaces(dest, placesList);
+
+    return res.json({
+      destination: dest,
+      days,
+      center,
+      places: valid,
+      rejected,
+    });
+  } catch (err) {
+    console.error("POST /api/places failed:", err);
+    const code = err.status === 404 ? 404 : 500;
+    return res.status(code).json({ error: err.message || "Internal server error" });
+  }
+});
+
 app.listen(PORT, () => console.log(`Server chal raha hai: http://localhost:${PORT}`));
