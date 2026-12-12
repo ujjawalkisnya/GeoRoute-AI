@@ -90,12 +90,26 @@ function haversineKm(lat1, lon1, lat2, lon2) {
 }
 
 // ---------- hallucination filter ----------
-async function findPlace(center, destination, p) {
-  const queries = [`${p.name}, ${p.area}`, `${p.name}, ${destination}`];
-  let reason = "not found on OpenStreetMap";
+const GENERIC = /\b(lake|palace|temple|fort|haveli|garden|gardens|ghat|mandir|museum)\b/gi;
 
-  for (const q of queries) {
-    const hit = await geocodeOne(q);
+async function findPlace(center, destination, p) {
+  const d = 0.4; // destination ke aaju-baaju ~45 km ka dabba
+  const box = `${center.lon - d},${center.lat + d},${center.lon + d},${center.lat - d}`;
+  const simple = p.name.replace(GENERIC, "").replace(/\s+/g, " ").trim();
+
+  // [query, viewbox] - specific se general
+  const attempts = [
+    [`${p.name}, ${p.area}`, null],
+    [`${p.name}, ${destination}`, null],
+    [p.name, box],
+  ];
+  if (simple && simple.toLowerCase() !== p.name.toLowerCase()) {
+    attempts.push([simple, box]);
+  }
+
+  let reason = "not found on OpenStreetMap";
+  for (const [q, b] of attempts) {
+    const hit = await geocodeOne(q, b);
     if (!hit) continue;
     const km = haversineKm(center.lat, center.lon, hit.lat, hit.lon);
     if (km <= MAX_KM_FROM_CENTER) return { hit };
