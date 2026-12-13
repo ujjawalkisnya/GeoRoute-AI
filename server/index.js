@@ -3,7 +3,7 @@ const { geocodePlaces } = require("./geocode");
 const { suggestPlaces } = require('./gemini');
 const express = require('express');
 const { runSolver } = require('./solverRunner');
-
+const { planTrip } = require("./plan");
 const app = express();
 app.use(express.json());
 
@@ -86,5 +86,27 @@ app.post("/api/places", async (req, res) => {
     return res.status(code).json({ error: err.message || "Internal server error" });
   }
 });
+app.post("/api/plan", async (req, res) => {
+  const { destination, days } = req.body || {};
 
+  if (typeof destination !== "string" || !destination.trim() || destination.length > 100) {
+    return res.status(400).json({ error: "destination must be a non-empty string (max 100 chars)" });
+  }
+  if (!Number.isInteger(days) || days < 1 || days > 7) {
+    return res.status(400).json({ error: "days must be an integer between 1 and 7" });
+  }
+
+  try {
+    const out = await planTrip(destination.trim(), days, {
+      suggestPlaces,
+      geocodePlaces,
+      runSolver,
+    });
+    return res.json(out);
+  } catch (err) {
+    console.error("POST /api/plan failed:", err.message);
+    const code = err.status === 404 ? 404 : err.fatal ? 500 : 502;
+    return res.status(code).json({ error: err.message });
+  }
+});
 app.listen(PORT, () => console.log(`Server chal raha hai: http://localhost:${PORT}`));
