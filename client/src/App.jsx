@@ -1,4 +1,5 @@
 import { useState } from "react";
+import MapView from "./components/MapView";
 import {
   Container,
   Typography,
@@ -47,7 +48,7 @@ export default function App() {
   }
 
   return (
-    <Container maxWidth="sm" sx={{ py: 3 }}>
+    <Container maxWidth="md" sx={{ py: 3 }}>
       <Typography variant="h4" gutterBottom>
         GeoRoute AI
       </Typography>
@@ -90,7 +91,11 @@ export default function App() {
           <Typography variant="subtitle1">
             {result.destination}: {result.suggestedCount} me se {result.validCount} places valid mile
           </Typography>
-
+          <MapView
+            plan={result.plan}
+            center={[result.center.lat, result.center.lon]}
+          />
+          
           {result.plan.map((p) => (
             <DayCard key={p.day} plan={p} />
           ))}
