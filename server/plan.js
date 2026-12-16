@@ -6,7 +6,7 @@ function pathKm(points, closed = false) {
   for (let i = 0; i + 1 < points.length; i++) {
     total += haversineKm(points[i].lat, points[i].lon, points[i + 1].lat, points[i + 1].lon);
   }
-  if (closed && points.length > 2) {
+  if (closed && points.length > 1) {
     const a = points[points.length - 1];
     const b = points[0];
     total += haversineKm(a.lat, a.lon, b.lat, b.lon);

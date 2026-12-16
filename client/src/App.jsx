@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 import { fetchPlan } from "./api";
 import DayCard from "./components/DayCard";
+import { toggleDay } from "./mapData";
 
 export default function App() {
   const [destination, setDestination] = useState("");
@@ -19,11 +20,13 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
+  const [selectedDay, setSelectedDay] = useState("all");
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
     setResult(null);
+    setSelectedDay("all");
 
     const dest = destination.trim();
     const numDays = Number(days);
@@ -48,7 +51,7 @@ export default function App() {
   }
 
   return (
-    <Container maxWidth="md" sx={{ py: 3 }}>
+    <Container maxWidth="lg" sx={{ py: 3 }}>
       <Typography variant="h4" gutterBottom>
         GeoRoute AI
       </Typography>
@@ -91,14 +94,35 @@ export default function App() {
           <Typography variant="subtitle1">
             {result.destination}: {result.suggestedCount} me se {result.validCount} places valid mile
           </Typography>
-          <MapView
-            plan={result.plan}
-            center={[result.center.lat, result.center.lon]}
-          />
-          
-          {result.plan.map((p) => (
-            <DayCard key={p.day} plan={p} />
-          ))}
+
+          <Box
+            sx={{
+              display: "grid",
+              gap: 2,
+              gridTemplateColumns: { xs: "1fr", md: "1.2fr 1fr" },
+              alignItems: "start",
+            }}
+          >
+            <Box sx={{ position: { md: "sticky" }, top: { md: 16 } }}>
+              <MapView
+                plan={result.plan}
+                center={[result.center.lat, result.center.lon]}
+                selectedDay={selectedDay}
+                onSelectDay={setSelectedDay}
+              />
+            </Box>
+
+            <Stack spacing={2}>
+              {result.plan.map((p) => (
+                <DayCard
+                  key={p.day}
+                  plan={p}
+                  selected={selectedDay === p.day}
+                  onSelect={() => setSelectedDay((prev) => toggleDay(prev, p.day))}
+                />
+              ))}
+            </Stack>
+          </Box>
 
           <Typography variant="body2">
             Total: Random {result.totals.randomKm} km, Optimized {result.totals.optimizedKm} km (

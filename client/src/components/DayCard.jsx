@@ -1,10 +1,25 @@
 import { Card, CardContent, Typography, Stack, Chip, Alert } from "@mui/material";
+import { dayColor } from "../mapData";
 
-export default function DayCard({ plan }) {
+export default function DayCard({ plan, selected, onSelect }) {
+  const color = dayColor(plan.day);
+
   return (
-    <Card variant="outlined">
+    <Card
+      variant="outlined"
+      onClick={onSelect}
+      sx={{
+        cursor: "pointer",
+        borderWidth: 2,
+        borderColor: selected ? color : undefined,
+      }}
+    >
       <CardContent>
-        <Typography variant="h6" gutterBottom>
+        <Typography
+          variant="h6"
+          gutterBottom
+          sx={{ color: selected ? color : "inherit" }}
+        >
           Day {plan.day}
         </Typography>
 

@@ -30,3 +30,7 @@ export function buildLayers(plan, selectedDay = "all") {
 export function allLatLngs(layers) {
   return layers.flatMap((l) => l.line);
 }
+// Same din dobara click ho to "all" par wapas, warna us din ko chuno
+export function toggleDay(current, day) {
+  return current === day ? "all" : day;
+}
