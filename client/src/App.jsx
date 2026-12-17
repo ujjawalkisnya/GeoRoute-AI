@@ -1,5 +1,4 @@
 import { useState } from "react";
-import MapView from "./components/MapView";
 import {
   Container,
   Typography,
@@ -7,12 +6,17 @@ import {
   Button,
   Stack,
   Alert,
-  CircularProgress,
   Box,
+  Chip,
 } from "@mui/material";
 import { fetchPlan } from "./api";
-import DayCard from "./components/DayCard";
 import { toggleDay } from "./mapData";
+import DayCard from "./components/DayCard";
+import MapView from "./components/MapView";
+import LoadingBox from "./components/LoadingBox";
+import RejectedList from "./components/RejectedList";
+
+const EXAMPLES = ["Jaipur", "Udaipur", "Goa", "Manali"];
 
 export default function App() {
   const [destination, setDestination] = useState("");
@@ -22,8 +26,7 @@ export default function App() {
   const [result, setResult] = useState(null);
   const [selectedDay, setSelectedDay] = useState("all");
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  async function runPlan() {
     setError("");
     setResult(null);
     setSelectedDay("all");
@@ -50,10 +53,16 @@ export default function App() {
     }
   }
 
+  function handleSubmit(e) {
+    e.preventDefault();
+    runPlan();
+  }
+
   return (
     <Container maxWidth="lg" sx={{ py: 3 }}>
-      <Typography variant="h4" gutterBottom>
-        GeoRoute AI
+      <Typography variant="h4">GeoRoute AI</Typography>
+      <Typography variant="body2" color="text.secondary" gutterBottom>
+        AI se places, OpenStreetMap se verify, C++ 2-Opt se chhota route
       </Typography>
 
       <Box component="form" onSubmit={handleSubmit}>
@@ -64,6 +73,16 @@ export default function App() {
             value={destination}
             onChange={(e) => setDestination(e.target.value)}
           />
+          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+            {EXAMPLES.map((name) => (
+              <Chip
+                key={name}
+                label={name}
+                variant="outlined"
+                onClick={() => setDestination(name)}
+              />
+            ))}
+          </Stack>
           <TextField
             label="Days (1-7)"
             type="number"
@@ -76,15 +95,18 @@ export default function App() {
         </Stack>
       </Box>
 
-      {loading && (
-        <Box sx={{ mt: 3, textAlign: "center" }}>
-          <CircularProgress />
-          <Typography variant="body2">Pehli baar 20-40 sec lag sakte hain</Typography>
-        </Box>
-      )}
+      {loading && <LoadingBox />}
 
       {error && (
-        <Alert severity="error" sx={{ mt: 3 }}>
+        <Alert
+          severity="error"
+          sx={{ mt: 3 }}
+          action={
+            <Button color="inherit" size="small" onClick={runPlan} disabled={loading}>
+              Retry
+            </Button>
+          }
+        >
           {error}
         </Alert>
       )}
@@ -92,14 +114,23 @@ export default function App() {
       {result && (
         <Stack spacing={2} sx={{ mt: 3 }}>
           <Typography variant="subtitle1">
-            {result.destination}: {result.suggestedCount} me se {result.validCount} places valid mile
+            {result.destination}: {result.suggestedCount} me se {result.validCount} places valid
+            mile
           </Typography>
+
+          {result.totals.randomKm > 0 && (
+            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+              <Chip label={`Random: ${result.totals.randomKm} km`} />
+              <Chip label={`Optimized: ${result.totals.optimizedKm} km`} color="primary" />
+              <Chip label={`Saved: ${result.totals.savedVsRandomPct ?? 0}%`} color="success" />
+            </Stack>
+          )}
 
           <Box
             sx={{
               display: "grid",
               gap: 2,
-              gridTemplateColumns: { xs: "1fr", md: "1.2fr 1fr" },
+              gridTemplateColumns: { xs: "1fr", md: "1.3fr 1fr" },
               alignItems: "start",
             }}
           >
@@ -118,22 +149,13 @@ export default function App() {
                   key={p.day}
                   plan={p}
                   selected={selectedDay === p.day}
-                  onSelect={() => setSelectedDay((prev) => toggleDay(prev, p.day))}
+                  onSelect={() => setSelectedDay(toggleDay(selectedDay, p.day))}
                 />
               ))}
             </Stack>
           </Box>
 
-          <Typography variant="body2">
-            Total: Random {result.totals.randomKm} km, Optimized {result.totals.optimizedKm} km (
-            {result.totals.savedVsRandomPct ?? 0}% kam)
-          </Typography>
-
-          {result.rejected.length > 0 && (
-            <Alert severity="warning">
-              Hata diye gaye: {result.rejected.map((r) => r.name).join(", ")}
-            </Alert>
-          )}
+          <RejectedList rejected={result.rejected} />
         </Stack>
       )}
     </Container>

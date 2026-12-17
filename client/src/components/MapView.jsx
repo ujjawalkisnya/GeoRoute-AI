@@ -80,7 +80,10 @@ export default function MapView({ plan, center, selectedDay, onSelectDay }) {
                 }}
               >
                 <Popup>
-                  Day {l.day}, stop {p.num}: {p.name} ({p.area})
+                  <strong>{p.name}</strong> ({p.area})
+                  <br />
+                  Day {l.day}, stop {p.num}
+                  {p.legKm !== null && <> · pichle stop se {p.legKm} km</>}
                 </Popup>
               </Marker>
             ))}
