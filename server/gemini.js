@@ -51,7 +51,7 @@ async function callGemini(prompt) {
 function buildPrompt(destination, days) {
   return (
     `You are a travel planner. Suggest real, well-known tourist places in ${destination} ` +
-    `for a ${days}-day trip, 3 to 5 places per day, grouped by day number (1 to ${days}). ` +
+    `for a ${days}-day trip, 5 to 7 places per day, grouped by day number (1 to ${days}). ` +
     `Places on the same day should be close to each other. ` +
     `For each place give: name (official name), area (neighbourhood or city), day. ` +
     `Only include places that really exist. Reply with JSON only.`
